@@ -4848,10 +4848,11 @@ function updateTypedResourceImpl(db: DatabaseClient, resource: ResourceName, sou
       const frequency = body.frequency !== undefined ? str(body.frequency) : (existing.frequency as string | null);
       const status = body.status !== undefined ? str(body.status) : (existing.status as string | null);
       const amount = body.amount !== undefined ? fmt2(body.amount) : (existing.amount as string | null);
+      const nextDate = (body.nextDate ?? body.next_date) !== undefined ? str(body.nextDate ?? body.next_date) : (existing.nextDate as string | null);
       const visibilityState = (body.visibilityState ?? body.vis_state) !== undefined ? Number(body.visibilityState ?? body.vis_state) : (existing.visibilityState as number | null);
       const nextRaw = { ...prevRaw, description, frequency, status, vis_state: visibilityState ?? 0, updated: nowFb };
       db.update(recurringProfiles)
-        .set({ description, frequency, status, amount, visibilityState, updatedAt: nowFb, rawJson: nextRaw })
+        .set({ description, frequency, status, amount, nextDate, visibilityState, updatedAt: nowFb, rawJson: nextRaw })
         .where(eq(recurringProfiles.sourceId, sourceId))
         .run();
       return getResource(db, "recurringProfiles", sourceId);

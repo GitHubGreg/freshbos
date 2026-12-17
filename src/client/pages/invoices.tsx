@@ -1974,6 +1974,7 @@ interface RecurringProfileRow {
   amount?: string | null;
   currencyCode?: string | null;
   createDate?: string | null;
+  nextDate?: string | null;
   updatedAt?: string | null;
   rawJson?: Raw | null;
 }
@@ -2075,12 +2076,11 @@ export function RecurringTemplatesPage() {
       header: "Last Issued / Next Issue Date",
       width: "20%",
       render: (r: RecurringProfileRow) => {
-        const raw = (r.rawJson ?? {}) as Raw;
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <div className="cell-main">{formatDate(r.createDate)}</div>
             <div className="cell-sub">
-              Next: {formatDate((raw.nextIssueDate as string) || r.createDate)}
+              Next: {r.nextDate ? formatDate(r.nextDate) : "—"}
             </div>
           </div>
         );
@@ -2284,9 +2284,7 @@ function RecurringTemplateModal({
   const [frequency, setFrequency] = useState(initial?.frequency ?? (raw.frequency as string) ?? "Monthly");
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : "");
   const [currencyCode, setCurrencyCode] = useState(initial?.currencyCode ?? defaultCurrency());
-  const [nextIssueDate, setNextIssueDate] = useState(
-    (raw.nextIssueDate as string) ?? today,
-  );
+  const [nextIssueDate, setNextIssueDate] = useState(initial?.nextDate ?? today);
   const [description, setDescription] = useState((raw.description as string) ?? "");
   const [status, setStatus] = useState(initial?.status ?? "Active");
 
@@ -2309,7 +2307,7 @@ function RecurringTemplateModal({
               amount: String(Number(amount || 0).toFixed(2)),
               currencyCode,
               createDate: initial?.createDate ?? today,
-              nextIssueDate,
+              nextDate: nextIssueDate,
               description,
               status,
               // New templates are numbered by the server.

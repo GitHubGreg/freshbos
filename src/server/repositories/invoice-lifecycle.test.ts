@@ -542,4 +542,12 @@ describe("recurring profiles", () => {
     expect(profile.frequency).toBe("m");
     expect(profile.status).toBe("active");
   });
+
+  it("keep the next issue date they are created with and take a new one on edit", () => {
+    const db = setup();
+    const profile = any(createTypedResource(db, "recurringProfiles", { createDate: "2026-01-15", nextDate: "2026-02-15", amount: 100 }));
+    expect(profile.nextDate).toBe("2026-02-15");
+    expect(any(updateTypedResource(db, "recurringProfiles", profile.sourceId, { description: "Hosting" })).nextDate).toBe("2026-02-15");
+    expect(any(updateTypedResource(db, "recurringProfiles", profile.sourceId, { nextDate: "2026-03-15" })).nextDate).toBe("2026-03-15");
+  });
 });
